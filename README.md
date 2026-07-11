@@ -1,16 +1,19 @@
 # Snowflake E-commerce ELT Pipeline
 
 An end-to-end ELT pipeline built on Snowflake — raw CSV files land in Amazon S3,
-get securely staged into Snowflake using a Storage Integration (IAM role trust,
-no hardcoded credentials), loaded via `COPY INTO`, and transformed in SQL for
-analytics.
+get staged into Snowflake via an external stage, loaded using `COPY INTO`, and
+transformed in SQL for analytics. I attempted the Storage Integration + IAM
+role trust approach first (the AWS-recommended production pattern) but hit a
+persistent `sts:AssumeRole` issue tied to a newer AWS region; full debugging
+notes are in `docs/s3_connection_steps.md`. For this PoC I used an IAM user
+with access keys to keep moving, and documented the production approach as a
+follow-up.
 
 ## Architecture
 
 ```
 S3 (raw CSVs)
-   -> Storage Integration (IAM role trust)
-   -> External Stage (s3_stage)
+   -> External Stage (s3_stage, IAM user credentials)
    -> COPY INTO
    -> Snowflake tables (customers, products, orders, order_items, payments)
    -> Analytical SQL (joins, CTEs, window functions)
@@ -30,11 +33,12 @@ S3 (raw CSVs)
 
 - `sql/01_setup.sql` — database, schema, warehouse setup
 - `sql/02_create_tables.sql` — table DDL
-- `sql/03_s3_integration.sql` — storage integration + stage + file format
+- `sql/03_s3_integration.sql` — stage + file format setup
 - `sql/04_load_data.sql` — COPY INTO statements
 - `sql/05_analytics_queries.sql` — 9 analytical queries (joins, CTEs, window functions)
 - `data/` — sample CSV files used for this PoC
-- `docs/s3_connection_steps.md` — step by step notes on connecting S3 to Snowflake
+- `docs/s3_connection_steps.md` — full debugging notes, including the Storage
+  Integration attempt that didn't resolve and the access-key approach that did
 
 ## Key learnings
 
@@ -42,8 +46,10 @@ S3 (raw CSVs)
   matters more than row-level referential integrity
 - ELT vs ETL — Snowflake's native pattern is "load raw, transform inside the
   warehouse" using SQL
-- Storage Integration + IAM role trust is the secure way to connect S3, avoiding
-  hardcoded access keys
+- Storage Integration + IAM role trust is the production-recommended way to
+  connect S3 without hardcoded credentials, but region-specific AWS
+  configuration (STS activation) can still block it — see `docs/` for the
+  full debugging trail
 - GROUP BY vs window functions — when to aggregate down to one row per group vs
   when to preserve row-level detail
 
