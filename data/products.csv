@@ -1,0 +1,21 @@
+product_id,name,category,price
+1,Wireless Earbuds,Electronics,2499
+2,Laptop Stand,Electronics,1299
+3,USB Hub,Electronics,899
+4,Mechanical Keyboard,Electronics,3999
+5,Webcam HD,Electronics,2199
+6,Cotton T-Shirt,Clothing,399
+7,Denim Jeans,Clothing,1499
+8,Running Shoes,Sports,2999
+9,Yoga Mat,Sports,799
+10,Water Bottle,Sports,349
+11,Python Programming,Books,599
+12,Data Engineering Book,Books,799
+13,SQL Mastery,Books,499
+14,Coffee Maker,Home & Kitchen,3499
+15,Air Fryer,Home & Kitchen,4999
+16,Blender,Home & Kitchen,1999
+17,Face Wash,Beauty,299
+18,Sunscreen SPF50,Beauty,449
+19,Shampoo,Beauty,399
+20,Smart Watch,Electronics,8999
